@@ -78,7 +78,8 @@ Engine/
 └── ...
 ```
 
-`premake.lua` のひな形は `project/engine/premake.lua.example` を参照してください。
+`premake.lua` の実装例は [OriGine Engine リポジトリ](https://github.com/oriharaIssei/OriGine) の
+ルート `premake.lua` を参照してください。
 Engine 側に `premake.lua` を配置すると、Application 側の `project/config/premake5.lua` から
 `include "engine/premake.lua"` 経由で Engine/DirectXTex/imgui の project 定義を再利用できます。
 
