@@ -4,14 +4,15 @@ param(
 )
 
 $rootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$premakeDir = Join-Path $rootDir "project\config"
 
-$premakeExe = Join-Path $premakeDir "premake5.exe"
-$premakeLua = Join-Path $premakeDir "premake5.lua"
+# premake5.exe は Engine submodule (project/engine/tools/) から供給される
+$premakeExe = Join-Path $rootDir "project\engine\tools\premake5.exe"
+# App 側 workspace 定義は project/config/ に置く
+$premakeLua = Join-Path $rootDir "project\config\premake5.lua"
 
 if (-not (Test-Path $premakeExe)) {
     Write-Host "Error: premake5.exe not found at $premakeExe" -ForegroundColor Red
-    Write-Host "  Engine submodule 側から premake5.exe を配置してください。" -ForegroundColor Yellow
+    Write-Host "  Engine submodule が初期化されているか確認してください (git submodule update --init --recursive)" -ForegroundColor Yellow
     exit 1
 }
 
