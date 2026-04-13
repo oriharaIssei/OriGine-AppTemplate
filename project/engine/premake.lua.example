@@ -1,0 +1,129 @@
+-- ==========================================================================
+-- ENGINE premake.lua の参考実装 (Engine リポジトリ側に配置)
+-- ==========================================================================
+-- このファイルは Application-Template 側には存在しません。
+-- Engine リポジトリのルート直下に `premake.lua` として配置し、
+-- Application 側の premake5.lua から `include "engine/premake.lua"` で取り込みます。
+-- ==========================================================================
+
+local engineRoot = path.getdirectory(_SCRIPT) -- このファイルのあるディレクトリ
+
+function getEngineIncludeDirs()
+    return {
+        "$(SolutionDir)engine/math",
+        "$(SolutionDir)engine/util",
+        "$(SolutionDir)engine/code/ECS",
+        "$(SolutionDir)engine/code",
+        "$(SolutionDir)engine",
+        "$(SolutionDir).",
+        "$(SolutionDir)engine/externals",
+        "$(SolutionDir)engine/externals/assimp/include"
+    }
+end
+
+function getEngineLinks()
+    return {
+        "DirectXTex",
+        "imgui",
+    }
+end
+
+function defineEngineProjects()
+    project "OriGine"
+        kind "StaticLib"
+        language "C++"
+        location "engine"
+        targetdir "../generated/output/%{cfg.buildcfg}/"
+        objdir "../generated/obj/%{cfg.buildcfg}/OriGine/"
+        debugdir "%{wks.location}"
+
+        files {
+            "engine/**.h",
+            "engine/**.cpp",
+            "engine/math/**.h", "engine/math/**.cpp",
+            "engine/util/**.h", "engine/util/**.cpp",
+            "engine/editor/**.h", "engine/editor/**.cpp",
+            "engine/tool/**.h", "engine/tool/**.cpp",
+        }
+        removefiles { "engine/externals/**" }
+
+        includedirs(getEngineIncludeDirs())
+
+        dependson { "DirectXTex", "imgui" }
+        links { "DirectXTex", "imgui" }
+
+        defines { "_WINDOWS" }
+        warnings "Extra"
+        multiprocessorcompile "On"
+        buildoptions { "/utf-8" }
+
+        filter "configurations:Debug"
+            defines { "DEBUG", "_DEBUG" }
+            symbols "On"
+            runtime "Debug"
+            staticruntime "On"
+        filter { "configurations:Debug", "system:windows" }
+        if not os.getenv("CI") then
+            prebuildcommands {
+                'pushd "%{wks.location}\\engine\\externals\\assetCooker" && AssetCooker.exe -no_ui && popd'
+            }
+        end
+        filter "configurations:Develop"
+            defines { "DEVELOP", "_DEVELOP" }
+            symbols "On"
+            runtime "Release"
+            staticruntime "On"
+        filter "configurations:Release"
+            defines { "NDEBUG","_RELEASE","RELEASE" }
+            optimize "Full"
+            runtime "Release"
+            staticruntime "On"
+        filter "system:windows"
+            cppdialect "C++20"
+            systemversion "latest"
+            postbuildcommands {
+                "copy \"$(WindowsSdkDir)bin\\$(TargetPlatformVersion)\\x64\\dxcompiler.dll\" \"$(TargetDir)dxcompiler.dll\"",
+                "copy \"$(WindowsSdkDir)bin\\$(TargetPlatformVersion)\\x64\\dxil.dll\" \"$(TargetDir)dxil.dll\""
+            }
+
+    project "DirectXTex"
+        kind "StaticLib"
+        language "C++"
+        location "engine/externals/DirectXTex/"
+        targetdir "../generated/output/%{cfg.buildcfg}/"
+        objdir "../generated/obj/%{cfg.buildcfg}/DirectXTex/"
+        targetname "DirectXTex"
+        files { "engine/externals/DirectXTex/**.h", "engine/externals/DirectXTex/**.cpp" }
+        includedirs { "$(ProjectDir)", "$(ProjectDir)Shaders/Compiled" }
+        multiprocessorcompile "On"
+        filter "system:windows"
+            cppdialect "C++20"
+            systemversion "latest"
+        filter "configurations:Debug"
+            runtime "Debug"
+            symbols "On"
+            staticruntime "On"
+        filter "configurations:Develop"
+            runtime "Release"
+            symbols "On"
+            staticruntime "On"
+        filter "configurations:Release"
+            runtime "Release"
+            optimize "Full"
+            staticruntime "On"
+
+    project "imgui"
+        kind "StaticLib"
+        language "C++"
+        location "engine/externals/imgui/"
+        targetdir "../generated/output/%{cfg.buildcfg}/"
+        objdir "../generated/obj/%{cfg.buildcfg}/imgui/"
+        includedirs { "$(ProjectDir)", "$(ProjectDir)/imgui" }
+        files { "engine/externals/imgui/**.h", "engine/externals/imgui/**.cpp" }
+        multiprocessorcompile "On"
+        filter "system:windows"
+            cppdialect "C++20"
+            systemversion "latest"
+        filter "configurations:*"
+            staticruntime "On"
+end
