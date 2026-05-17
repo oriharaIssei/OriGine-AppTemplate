@@ -1,5 +1,6 @@
 #include "__APP_NAME__Editor.h"
 
+#ifdef _DEBUG
 #define ENGINE_INCLUDE
 #define RESOURCE_DIRECTORY
 #include <EngineInclude.h>
@@ -7,10 +8,10 @@
 #include "globalVariables/GlobalVariables.h"
 #include "scene/SceneManager.h"
 
-#ifdef _DEBUG
 #include "editor/EditorController.h"
+#include "editor/sceneEditor/SceneEditor.h"
+#include "editor/setting/SettingWindow.h"
 #include "logger/Logger.h"
-#endif
 
 using namespace OriGine;
 
@@ -29,18 +30,34 @@ void __APP_NAME__Editor::Initialize(const std::vector<std::string>& _commandLine
 
     RegisterUsingComponents();
     RegisterUsingSystems();
+
+    ApplyWindowSettings();
+
+    EditorController::GetInstance()->AddEditor<SceneEditorWindow>(std::make_unique<SceneEditorWindow>());
+    EditorController::GetInstance()->AddEditor<SettingWindow>(std::make_unique<SettingWindow>());
+    EditorController::GetInstance()->Initialize();
 }
 
 void __APP_NAME__Editor::Finalize() {
+    EditorController::GetInstance()->Finalize();
     sceneManager_.reset();
     engine_->Finalize();
 }
 
 void __APP_NAME__Editor::Run() {
-    // TODO: エディタループを実装
     while (!isEndRequest_) {
+        if (engine_->ProcessMessage()) {
+            isEndRequest_ = true;
+            break;
+        }
+
         engine_->BeginFrame();
-        // EditorController::GetInstance()->Update();
+        EditorController::GetInstance()->Update();
         engine_->EndFrame();
+
+        engine_->ScreenPreDraw();
+        engine_->ScreenPostDraw();
     }
 }
+
+#endif // _DEBUG
