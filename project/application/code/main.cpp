@@ -6,11 +6,11 @@
 
 /// engine
 // directX12
-#include "engine/code/directX12/DxDebug.h"
+#include "directX12/DxDebug.h"
 
 /// FrameWorks
-#include "application/code/__APP_NAME__Editor.h"
-#include "application/code/__APP_NAME__Game.h"
+#include "__APP_NAME__Editor.h"
+#include "__APP_NAME__Game.h"
 #include "FrameWork.h"
 
 /// externals
