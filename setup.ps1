@@ -7,9 +7,13 @@
 #   3. premake を実行してソリューションを生成
 #
 # 使い方:
-#   .\setup.ps1 -AppName "MyGame" -EngineRepo "https://github.com/<user>/Engine.git"
+#   .\setup.ps1 -AppName "MyGame"
 #
 # オプション:
+#   -EngineRepo     : Engine リポジトリの URL
+#                     既定は OriGine 本家。fork / SSH 形式を使う場合のみ指定する
+#                     例: -EngineRepo "git@github.com:<user>/OriGine.git"
+#   -EngineBranch   : Engine の branch (既定: main)
 #   -SkipSubmodule  : Engine の submodule 追加をスキップ
 #   -SkipPremake    : premake 実行をスキップ
 # ==========================================================================
@@ -19,7 +23,7 @@ param(
     [string]$AppName,
 
     [Parameter(Mandatory = $false)]
-    [string]$EngineRepo = "",
+    [string]$EngineRepo = "https://github.com/oriharaIssei/OriGine.git",
 
     [Parameter(Mandatory = $false)]
     [string]$EngineBranch = "main",
@@ -108,6 +112,10 @@ if (-not $SkipPremake) {
     $premakePs1 = Join-Path $rootDir "premake.ps1"
     if (Test-Path $premakePs1) {
         & $premakePs1
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "Error: premake に失敗しました。Engine submodule が配置されているか確認してください" -ForegroundColor Red
+            exit $LASTEXITCODE
+        }
     } else {
         Write-Host "  premake.ps1 が見つからないためスキップ" -ForegroundColor Yellow
     }
